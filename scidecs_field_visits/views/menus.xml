@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_scidecs_field_visits_root" name="Field Visits" sequence="90"
+              web_icon="scidecs_field_visits,static/description/icon.png"/>
+</odoo>
