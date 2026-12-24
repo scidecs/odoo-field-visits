@@ -156,7 +156,14 @@ class ScidecsUsage(models.AbstractModel):
     @api.model
     def _stats(self):
         """Record counts for this app. Never names, amounts or other business data."""
-        return {}
+        Visit = self.env["field.visit"].sudo()
+        return {
+            "visits": Visit.search_count([]),
+            "visits_done": Visit.search_count([("state", "=", "done")]),
+            "checkins_with_location": Visit.search_count([("checkin_status", "in", ("near", "far", "unknown"))]),
+            "checkins_without_location": Visit.search_count([("checkin_status", "=", "none")]),
+            "salespeople": len(Visit._read_group([], ["user_id"])),
+        }
 
     # ------------------------------------------------------------------ payload
     @api.model

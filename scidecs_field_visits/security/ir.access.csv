@@ -1,2 +1,9 @@
 id,name,model_id,group_id/id,operation,domain
 access_field_visit_usage_settings,field.visit.usage.settings,field.visit.usage.settings,base.group_system,crud,
+access_field_visit_own,Visits: own and led teams,field.visit,sales_team.group_sale_salesman,crud,"['|', ('user_id', '=', user.id), ('team_id.user_id', '=', user.id)]"
+access_field_visit_manager,Visits: all for sales administrators,field.visit,sales_team.group_sale_manager,crud,
+rule_field_visit_company,Visits: multi-company,field.visit,,crud,"[('company_id', 'in', company_ids)]"
+access_field_visit_purpose_user,field.visit.purpose user,field.visit.purpose,sales_team.group_sale_salesman,r,
+access_field_visit_purpose_manager,field.visit.purpose administrator,field.visit.purpose,sales_team.group_sale_manager,crud,
+access_field_visit_outcome_user,field.visit.outcome user,field.visit.outcome,sales_team.group_sale_salesman,r,
+access_field_visit_outcome_manager,field.visit.outcome administrator,field.visit.outcome,sales_team.group_sale_manager,crud,

@@ -1,2 +1,7 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_field_visit_usage_settings,field.visit.usage.settings,model_field_visit_usage_settings,base.group_system,1,1,1,1
+access_field_visit_own,field.visit salesperson and team leader,model_field_visit,sales_team.group_sale_salesman,1,1,1,1
+access_field_visit_purpose_user,field.visit.purpose user,model_field_visit_purpose,sales_team.group_sale_salesman,1,0,0,0
+access_field_visit_purpose_manager,field.visit.purpose administrator,model_field_visit_purpose,sales_team.group_sale_manager,1,1,1,1
+access_field_visit_outcome_user,field.visit.outcome user,model_field_visit_outcome,sales_team.group_sale_salesman,1,0,0,0
+access_field_visit_outcome_manager,field.visit.outcome administrator,model_field_visit_outcome,sales_team.group_sale_manager,1,1,1,1
