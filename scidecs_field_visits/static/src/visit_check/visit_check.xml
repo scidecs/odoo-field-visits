@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="scidecs_field_visits.VisitCheck">
+        <div class="o_field_visit_check border rounded p-3 mb-3">
+            <button type="button" class="btn btn-lg w-100 o_field_visit_button"
+                    t-att-class="this.isCheckIn ? 'btn-primary' : 'btn-success'"
+                    t-att-disabled="this.state.busy" t-on-click="this.onCheck">
+                <i class="oi me-2" data-icon="location_on" aria-hidden="true"/><t t-out="this.buttonLabel"/>
+            </button>
+            <div t-if="this.state.error" class="alert alert-warning mt-3 mb-0" role="alert">
+                <p class="mb-2" t-out="this.errorText"/>
+                <label class="form-label" for="o_field_visit_reason">Or continue without a location. Your manager sees the reason:</label>
+                <input id="o_field_visit_reason" type="text" maxlength="250" class="form-control mb-2"
+                       placeholder="For example: no signal in the basement"
+                       t-att-value="this.state.reason" t-on-input="this.onReason"/>
+                <button type="button" class="btn btn-secondary w-100" t-att-disabled="this.state.busy"
+                        t-on-click="this.onCheckWithoutLocation"><t t-out="this.withoutLocationLabel"/></button>
+            </div>
+            <p class="text-muted small mt-2 mb-0" t-out="this.privacyText"/>
+        </div>
+    </t>
+</templates>
