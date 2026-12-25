@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.1 (December 2026)
+
+Clearer screens. No change to your visits.
+
+- Visit list: customer names, headings and *No location* are no longer cut off. *Stop* and *Purpose* are hidden at first; switch them on with the button at the right of the headings
+- A new visit no longer shows *Stop 0*. The number appears after saving
+- A finished visit without a follow-up no longer shows an empty *Next Step* block
+- After an install or upgrade from Apps, an administrator can leave an email or phone number for update alerts and set-up help. It is asked once and can be skipped
+- New store page and banner
+
 ## 1.0.0 (December 2026)
 
 First release for Odoo 17, 18, 19 and 20.
