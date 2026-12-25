@@ -27,7 +27,7 @@
                             <field name="note" placeholder="What was discussed and agreed"/>
                             <field name="photo" widget="image" options="{'size': [0, 160]}"/>
                         </group>
-                        <group string="Next Step">
+                        <group string="Next Step" invisible="state == 'done' and not followup_date">
                             <field name="followup_date" readonly="state == 'done'"/>
                             <field name="followup_type_id" options="{'no_create': True}" readonly="state == 'done'" invisible="not followup_date"/>
                             <field name="followup_summary" readonly="state == 'done'" invisible="not followup_date"/>
@@ -49,7 +49,7 @@
                             <field name="calendar_event_id" readonly="1" invisible="not calendar_event_id"/>
                             <field name="user_id" widget="many2one_avatar_user" readonly="state != 'planned'"/>
                             <field name="team_id" invisible="not team_id"/>
-                            <field name="sequence" string="Stop"/>
+                            <field name="sequence" string="Stop" invisible="not id"/>
                             <field name="company_id" groups="base.group_multi_company" readonly="state != 'planned'"/>
                         </group>
                     </group>
@@ -126,21 +126,21 @@
         <field name="arch" type="xml">
             <tree decoration-muted="state == 'cancelled'">
                 <field name="visit_date"/>
-                <field name="sequence" optional="show"/>
-                <field name="name"/>
+                <field name="sequence" optional="hide"/>
+                <field name="name" width="150px"/>
                 <field name="user_id" widget="many2one_avatar_user"/>
                 <field name="team_id" optional="hide"/>
-                <field name="purpose_id" optional="show"/>
+                <field name="purpose_id" optional="hide"/>
                 <field name="state" widget="badge" decoration-info="state == 'planned'"
                        decoration-warning="state == 'in_progress'" decoration-success="state == 'done'"/>
                 <field name="outcome_id" optional="show"/>
                 <field name="checkin_time" optional="show"/>
-                <field name="duration" widget="float_time" string="On Site" avg="Average" invisible="state != 'done'" optional="show"/>
-                <field name="checkin_status" string="Location" widget="badge" decoration-success="checkin_status == 'near'"
+                <field name="duration" widget="float_time" string="On Site" width="62px" avg="Average" invisible="state != 'done'" optional="show"/>
+                <field name="checkin_status" string="Location" width="130px" widget="badge" decoration-success="checkin_status == 'near'"
                        decoration-warning="checkin_status in ('far', 'none')"/>
-                <field name="checkin_distance" invisible="location_erased or checkin_status not in ('near', 'far')" optional="show"/>
+                <field name="checkin_distance" width="95px" invisible="location_erased or checkin_status not in ('near', 'far')" optional="show"/>
                 <field name="location_erased" column_invisible="1"/>
-                <field name="checkin_map_url" string="Map" widget="url" text="Map" readonly="1" invisible="not checkin_map_url" optional="show"/>
+                <field name="checkin_map_url" string="Map" width="45px" widget="url" text="Map" readonly="1" invisible="not checkin_map_url" optional="show"/>
                 <field name="lead_id" optional="hide"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
             </tree>
