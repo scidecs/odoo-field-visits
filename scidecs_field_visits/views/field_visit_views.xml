@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="field_visit_view_form" model="ir.ui.view">
+        <field name="name">field.visit.form</field>
+        <field name="model">field.visit</field>
+        <field name="arch" type="xml">
+            <form string="Field Visit">
+                <header>
+                    <button name="action_plan_again" type="object" string="Plan Again" invisible="state != 'cancelled'"/>
+                    <button name="action_cancel" type="object" string="Cancel Visit" invisible="state != 'planned' or not id"/>
+                    <field name="state" widget="statusbar" statusbar_visible="planned,in_progress,done"/>
+                </header>
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <field name="can_check" invisible="1"/>
+                    <field name="can_set_position" invisible="1"/>
+                    <field name="location_erased" invisible="1"/>
+                    <field name="retention_days" invisible="1"/>
+                    <div class="oe_title mb-2">
+                        <h2 invisible="not name"><field name="name" readonly="1"/></h2>
+                        <h2 invisible="name">New Visit</h2>
+                    </div>
+                    <widget name="field_visit_check" invisible="not can_check"/>
+                    <group invisible="state not in ('in_progress', 'done')">
+                        <group string="Result">
+                            <field name="outcome_id" options="{'no_create': True}" placeholder="Needed to check out"/>
+                            <field name="note" placeholder="What was discussed and agreed"/>
+                            <field name="photo" widget="image" options="{'size': [0, 160]}"/>
+                        </group>
+                        <group string="Next Step">
+                            <field name="followup_date" readonly="state == 'done'"/>
+                            <field name="followup_type_id" options="{'no_create': True}" readonly="state == 'done'" invisible="not followup_date"/>
+                            <field name="followup_summary" readonly="state == 'done'" invisible="not followup_date"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Plan">
+                            <field name="partner_id" readonly="state != 'planned'" required="not lead_id"/>
+                            <field name="lead_id" readonly="state != 'planned' and not partner_id"/>
+                            <field name="visit_date" readonly="state != 'planned'"/>
+                            <field name="visit_time" widget="float_time" options="{'numeric': true}" readonly="state != 'planned'"/>
+                            <field name="purpose_id" options="{'no_create': True}"/>
+                            <field name="plan_note" placeholder="Samples, documents, open points"/>
+                        </group>
+                        <group string="Customer">
+                            <field name="phone" widget="phone" readonly="1" invisible="not phone"/>
+                            <field name="address" readonly="1" invisible="not address"/>
+                            <field name="directions_url" widget="url" text="Open in map" readonly="1" invisible="not directions_url"/>
+                            <field name="calendar_event_id" readonly="1" invisible="not calendar_event_id"/>
+                            <field name="user_id" widget="many2one_avatar_user" readonly="state != 'planned'"/>
+                            <field name="team_id" invisible="not team_id"/>
+                            <field name="sequence" string="Stop"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'planned'"/>
+                        </group>
+                    </group>
+                    <group invisible="not checkin_time">
+                        <group string="Check-in">
+                            <field name="checkin_time"/>
+                            <field name="checkin_status" string="Location"/>
+                            <field name="checkin_distance" invisible="location_erased or checkin_status not in ('near', 'far')"/>
+                            <field name="checkin_accuracy" invisible="location_erased or checkin_status == 'none'"/>
+                            <field name="checkin_map_url" string="Position" widget="url" text="Show on map" invisible="not checkin_map_url"/>
+                            <field name="checkin_gps_error" invisible="not checkin_gps_error"/>
+                            <field name="checkin_reason" invisible="checkin_status != 'none'"/>
+                        </group>
+                        <group string="Check-out" invisible="not checkout_time">
+                            <field name="checkout_time"/>
+                            <field name="checkout_status" string="Location"/>
+                            <field name="checkout_distance" string="Distance (m)" invisible="location_erased or checkout_status not in ('near', 'far')"/>
+                            <field name="checkout_accuracy" string="Accuracy (m)" invisible="location_erased or checkout_status == 'none'"/>
+                            <field name="checkout_map_url" string="Position" widget="url" text="Show on map" invisible="not checkout_map_url"/>
+                            <field name="checkout_gps_error" string="Why No Location" invisible="not checkout_gps_error"/>
+                            <field name="checkout_reason" string="Reason Given" invisible="checkout_status != 'none'"/>
+                            <field name="duration" widget="float_time" string="Time on Site"/>
+                        </group>
+                    </group>
+                    <p class="text-muted" invisible="not location_erased">
+                        The coordinates and distance of this visit were erased after the retention period.
+                    </p>
+                    <button name="action_set_customer_position" type="object" class="btn-link px-0"
+                            string="Use this check-in as the customer's position" invisible="not can_set_position"
+                            confirm="Save this check-in as the customer's position? Later check-ins are measured from it."/>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+
+    <record id="field_visit_view_kanban" model="ir.ui.view">
+        <field name="name">field.visit.kanban</field>
+        <field name="model">field.visit</field>
+        <field name="arch" type="xml">
+            <kanban default_order="sequence, id" quick_create="false" group_create="false">
+                <field name="checkin_time"/>
+                <field name="visit_time"/>
+                <field name="location_flag"/>
+                <templates>
+                    <t t-name="kanban-box"><div class="oe_kanban_global_click">
+                        <field name="sequence" widget="handle" invisible="1"/>
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div class="fw-bold fs-5"><field name="name"/></div>
+                            <field name="state" widget="badge" decoration-info="state == 'planned'"
+                                   decoration-warning="state == 'in_progress'" decoration-success="state == 'done'"/>
+                        </div>
+                        <div class="d-flex flex-wrap gap-1 text-muted">
+                            <field name="visit_date"/>
+                            <field t-if="record.visit_time.raw_value" name="visit_time" widget="float_time" options="{'numeric': true}"/>
+                            <span t-if="record.purpose_id.raw_value">&#8226;</span>
+                            <field t-if="record.purpose_id.raw_value" name="purpose_id"/>
+                        </div>
+                        <div class="small"><field name="address"/></div>
+                        <div class="d-flex justify-content-between align-items-center mt-1">
+                            <field name="outcome_id"/>
+                            <span t-if="record.location_flag.raw_value" class="text-warning small">Check location</span>
+                            <field name="user_id" widget="many2one_avatar_user" class="ms-auto"/>
+                        </div>
+                    </div></t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="field_visit_view_list" model="ir.ui.view">
+        <field name="name">field.visit.list</field>
+        <field name="model">field.visit</field>
+        <field name="arch" type="xml">
+            <tree decoration-muted="state == 'cancelled'">
+                <field name="visit_date"/>
+                <field name="sequence" optional="show"/>
+                <field name="name"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="team_id" optional="hide"/>
+                <field name="purpose_id" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'planned'"
+                       decoration-warning="state == 'in_progress'" decoration-success="state == 'done'"/>
+                <field name="outcome_id" optional="show"/>
+                <field name="checkin_time" optional="show"/>
+                <field name="duration" widget="float_time" string="On Site" avg="Average" invisible="state != 'done'" optional="show"/>
+                <field name="checkin_status" string="Location" widget="badge" decoration-success="checkin_status == 'near'"
+                       decoration-warning="checkin_status in ('far', 'none')"/>
+                <field name="checkin_distance" invisible="location_erased or checkin_status not in ('near', 'far')" optional="show"/>
+                <field name="location_erased" column_invisible="1"/>
+                <field name="checkin_map_url" string="Map" widget="url" text="Map" readonly="1" invisible="not checkin_map_url" optional="show"/>
+                <field name="lead_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="field_visit_view_calendar" model="ir.ui.view">
+        <field name="name">field.visit.calendar</field>
+        <field name="model">field.visit</field>
+        <field name="arch" type="xml">
+            <calendar string="Field Visits" date_start="visit_date" mode="month" color="user_id" quick_create="0" event_limit="6">
+                <field name="name"/>
+                <field name="user_id" filters="1" avatar_field="avatar_128"/>
+                <field name="visit_time" widget="float_time" options="{'numeric': true}"/>
+                <field name="purpose_id"/>
+                <field name="state"/>
+                <field name="outcome_id"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="field_visit_view_pivot" model="ir.ui.view">
+        <field name="name">field.visit.pivot</field>
+        <field name="model">field.visit</field>
+        <field name="arch" type="xml">
+            <pivot string="Planned Against Done" sample="1">
+                <field name="user_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="done_rate" type="measure"/>
+                <field name="duration" widget="float_time"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="field_visit_view_graph" model="ir.ui.view">
+        <field name="name">field.visit.graph</field>
+        <field name="model">field.visit</field>
+        <field name="arch" type="xml">
+            <graph string="Planned Against Done" type="bar" stacked="1" sample="1">
+                <field name="user_id"/>
+                <field name="state"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="field_visit_view_search" model="ir.ui.view">
+        <field name="name">field.visit.search</field>
+        <field name="model">field.visit</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="lead_id"/>
+                <field name="user_id"/>
+                <field name="team_id"/>
+                <field name="purpose_id"/>
+                <field name="outcome_id"/>
+                <filter name="today" string="Today" domain="['|', ('state', '=', 'in_progress'), ('visit_date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="missed" string="Missed" domain="[('state', '=', 'planned'), ('visit_date', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="upcoming" string="Upcoming" domain="[('state', '=', 'planned'), ('visit_date', '&gt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="my" string="My Visits" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="planned" string="Planned" domain="[('state', '=', 'planned')]"/>
+                <filter name="done" string="Done" domain="[('state', '=', 'done')]"/>
+                <filter name="not_cancelled" string="Not Cancelled" domain="[('state', '!=', 'cancelled')]"/>
+                <separator/>
+                <filter name="flagged" string="Location to Check" domain="[('location_flag', '=', True)]"/>
+                <separator/>
+                <filter name="date" string="Date" date="visit_date"/>
+                <group>
+                    <filter name="group_user" string="Salesperson" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_team" string="Sales Team" context="{'group_by': 'team_id'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'visit_date:day'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_purpose" string="Purpose" context="{'group_by': 'purpose_id'}"/>
+                    <filter name="group_outcome" string="Outcome" context="{'group_by': 'outcome_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_my_day" model="ir.actions.act_window">
+        <field name="name">My Day</field>
+        <field name="res_model">field.visit</field>
+        <field name="view_mode">kanban,tree,calendar,form</field>
+        <field name="domain">[('user_id', '=', uid)]</field>
+        <field name="context">{'search_default_today': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No visits for today</p>
+            <p>Tap New, choose a customer and save. At the customer, open the visit and tap Check in.</p>
+            <p>Remove the Today filter to see missed and upcoming visits. Your location is recorded only at check-in and check-out.</p>
+        </field>
+    </record>
+
+    <record id="action_field_visits" model="ir.actions.act_window">
+        <field name="name">All Visits</field>
+        <field name="res_model">field.visit</field>
+        <field name="view_mode">tree,calendar,kanban,pivot,graph,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Plan the first visit</p>
+            <p>You see your own visits. Team leaders also see their sales team's visits, and sales administrators see all of them.</p>
+        </field>
+    </record>
+
+    <record id="action_field_visit_report" model="ir.actions.act_window">
+        <field name="name">Planned Against Done</field>
+        <field name="res_model">field.visit</field>
+        <field name="view_mode">pivot,graph,tree,form</field>
+        <field name="context">{'search_default_not_cancelled': 1, 'pivot_measures': ['__count', 'done_rate']}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing to report yet</p>
+            <p>Plan visits and check in to them. This report then compares planned and done visits per salesperson.</p>
+        </field>
+    </record>
+
+    <record id="field_visit_purpose_view_list" model="ir.ui.view">
+        <field name="name">field.visit.purpose.list</field>
+        <field name="model">field.visit.purpose</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="active" widget="boolean_toggle"/></tree>
+        </field>
+    </record>
+    <record id="field_visit_outcome_view_list" model="ir.ui.view">
+        <field name="name">field.visit.outcome.list</field>
+        <field name="model">field.visit.outcome</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom"><field name="sequence" widget="handle"/><field name="name"/><field name="active" widget="boolean_toggle"/></tree>
+        </field>
+    </record>
+    <record id="action_field_visit_purpose" model="ir.actions.act_window">
+        <field name="name">Purposes</field>
+        <field name="res_model">field.visit.purpose</field>
+        <field name="view_mode">tree</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+    <record id="action_field_visit_outcome" model="ir.actions.act_window">
+        <field name="name">Outcomes</field>
+        <field name="res_model">field.visit.outcome</field>
+        <field name="view_mode">tree</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <menuitem id="menu_my_day" parent="menu_scidecs_field_visits_root" action="action_my_day" sequence="10"
+              groups="sales_team.group_sale_salesman"/>
+    <menuitem id="menu_all_visits" parent="menu_scidecs_field_visits_root" action="action_field_visits" sequence="20"
+              groups="sales_team.group_sale_salesman"/>
+    <menuitem id="menu_visit_report" name="Reporting" parent="menu_scidecs_field_visits_root" action="action_field_visit_report"
+              sequence="30" groups="sales_team.group_sale_salesman"/>
+    <menuitem id="menu_visit_config" name="Configuration" parent="menu_scidecs_field_visits_root" sequence="90"
+              groups="sales_team.group_sale_manager,base.group_system"/>
+    <menuitem id="menu_visit_purpose" parent="menu_visit_config" action="action_field_visit_purpose" sequence="10"
+              groups="sales_team.group_sale_manager"/>
+    <menuitem id="menu_visit_outcome" parent="menu_visit_config" action="action_field_visit_outcome" sequence="20"
+              groups="sales_team.group_sale_manager"/>
+</odoo>
