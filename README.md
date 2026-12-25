@@ -55,4 +55,5 @@ Tell your staff, and check the rules on employee location data where you work.
 The app checks once a day for updates and critical fixes and shows them in *Field Visits > Updates & Alerts*. The daily report
 contains an install ID, the Odoo address, company names and country, Odoo and app versions, user counts,
 the number of visits, check-ins and salespeople, and an alert contact if you entered one. Never locations, employees, customers, visit notes or photos.
+After an install or upgrade from Apps, an administrator is asked once for that contact and can skip it.
 Turn it off on the same screen. Each administrator gets one to-do per new version, removed after the upgrade.
