@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="purpose_intro" model="field.visit.purpose"><field name="name">First meeting</field><field name="sequence">10</field></record>
+    <record id="purpose_followup" model="field.visit.purpose"><field name="name">Follow-up</field><field name="sequence">20</field></record>
+    <record id="purpose_demo" model="field.visit.purpose"><field name="name">Demo or sample</field><field name="sequence">30</field></record>
+    <record id="purpose_order" model="field.visit.purpose"><field name="name">Take an order</field><field name="sequence">40</field></record>
+    <record id="purpose_payment" model="field.visit.purpose"><field name="name">Collect payment</field><field name="sequence">50</field></record>
+    <record id="purpose_service" model="field.visit.purpose"><field name="name">Service or complaint</field><field name="sequence">60</field></record>
+
+    <record id="outcome_positive" model="field.visit.outcome"><field name="name">Interested</field><field name="sequence">10</field></record>
+    <record id="outcome_order" model="field.visit.outcome"><field name="name">Order received</field><field name="sequence">20</field></record>
+    <record id="outcome_payment" model="field.visit.outcome"><field name="name">Payment collected</field><field name="sequence">30</field></record>
+    <record id="outcome_later" model="field.visit.outcome"><field name="name">Come back later</field><field name="sequence">40</field></record>
+    <record id="outcome_absent" model="field.visit.outcome"><field name="name">Customer not available</field><field name="sequence">50</field></record>
+    <record id="outcome_negative" model="field.visit.outcome"><field name="name">Not interested</field><field name="sequence">60</field></record>
+
+    <record id="cron_erase_locations" model="ir.cron">
+        <field name="name">Field Visits: erase old locations</field>
+        <field name="model_id" ref="model_field_visit"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_erase_locations()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>
