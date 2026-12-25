@@ -13,7 +13,7 @@ Plan customer visits and check in from the phone. Free, for Odoo 17, 18, 19 and 
 * Calendar, map links, distance from the customer, planned against done
 * Location only at the two taps, never in the background, and erased after a set number of days
 """,
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.0.1",
     "category": "Sales/CRM",
     "author": "Scidecs",
     "maintainer": "Scidecs",
