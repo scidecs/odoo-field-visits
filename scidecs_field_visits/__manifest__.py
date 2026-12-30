@@ -12,8 +12,13 @@ Plan customer visits and check in from the phone. Free, for Odoo 17, 18, 19 and 
 * Outcome, notes, photo and follow-up activity
 * Calendar, map links, distance from the customer, planned against done
 * Location only at the two taps, never in the background, and erased after a set number of days
+
+What this app sends: nothing, until an administrator allows it. It then sends Scidecs, once a day and after an update,
+an install ID, the Odoo address, company names and country, Odoo and app versions, user counts, record counts for this app and an alert contact if you entered one.
+Never locations, employees, customers, visit notes or photos. Scidecs may look up public information about your company to understand who uses its apps.
+Privacy policy: www.scidecs.com/privacy
 """,
-    "version": "17.0.1.0.1",
+    "version": "17.0.1.0.2",
     "category": "Sales/CRM",
     "author": "Scidecs",
     "maintainer": "Scidecs",
