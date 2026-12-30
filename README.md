@@ -52,8 +52,12 @@ Tell your staff, and check the rules on employee location data where you work.
 
 ## Usage reporting and update alerts
 
-The app checks once a day for updates and critical fixes and shows them in *Field Visits > Updates & Alerts*. The daily report
-contains an install ID, the Odoo address, company names and country, Odoo and app versions, user counts,
-the number of visits, check-ins and salespeople, and an alert contact if you entered one. Never locations, employees, customers, visit notes or photos.
-After an install or upgrade from Apps, an administrator is asked once for that contact and can skip it.
-Turn it off on the same screen. Each administrator gets one to-do per new version, removed after the upgrade.
+The app sends nothing until an administrator allows it. After an install or upgrade from Apps, an administrator is asked once:
+*Allow* or *No thanks*. Leaving the page counts as no. The answer can be changed in *Field Visits > Updates & Alerts*.
+
+If allowed, the app sends Scidecs a short report once a day and shows new versions and critical fixes on that screen. The report contains
+an install ID, the Odoo address, company names and country, Odoo and app versions, user counts, record counts for this app and an alert contact if you entered one.
+Never locations, employees, customers, visit notes or photos. Scidecs may look up public information about your company to understand who uses its apps.
+Privacy policy: https://www.scidecs.com/privacy
+
+Each administrator gets one to-do per new version, removed after the upgrade.
